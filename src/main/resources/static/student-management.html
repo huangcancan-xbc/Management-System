@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理系统 - 学生管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f6fa;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .add-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-btn:hover {
+            background: #0056b3;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sort-controls select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+        
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .student-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .student-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .student-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .student-basic {
+            flex: 1;
+        }
+        
+        .student-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .student-number {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .student-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .info-label {
+            color: #666;
+            min-width: 60px;
+        }
+        
+        .info-value {
+            color: #333;
+            flex: 1;
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background: #218838;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* 消息提示样式 */
+        .message-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            min-width: 250px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .message-toast.show {
+            transform: translateX(0);
+        }
+        
+        .message-toast.success {
+            background: #28a745;
+        }
+        
+        .message-toast.error {
+            background: #dc3545;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .students-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="/dashboard.html" class="back-btn">
+                    <span>←</span>
+                    <span>返回首页</span>
+                </a>
+                <h1 class="page-title">👥 学生管理</h1>
+            </div>
+            <div class="header-right">
+                <button class="add-btn" onclick="showAddModal()" id="add-student-btn">
+                    <span>+</span>
+                    <span>添加学生</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="搜索学生姓名或学号..." onkeyup="searchStudents()">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="sort-controls">
+                <label>排序：</label>
+                <select id="sort-field" onchange="loadStudents()">
+                    <option value="name">按姓名</option>
+                    <option value="studentNumber">按学号</option>
+                    <option value="major">按专业</option>
+                    <option value="className">按班级</option>
+                    <option value="createdAt">按创建时间</option>
+                </select>
+                <select id="sort-order" onchange="loadStudents()">
+                    <option value="asc">升序</option>
+                    <option value="desc">降序</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="students-grid" id="students-container">
+            <!-- 学生卡片将在这里动态生成 -->
+        </div>
+        
+        <div class="empty-state" id="empty-state" style="display: none;">
+            <div class="empty-state-icon">👥</div>
+            <h3>暂无学生信息</h3>
+            <p>点击"添加学生"按钮开始添加学生信息</p>
+        </div>
+    </div>
+    
+    <!-- 添加/编辑学生模态框 -->
+    <div class="modal" id="student-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">添加学生</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="student-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">姓名 *</label>
+                            <input type="text" class="form-input" id="student-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">学号 *</label>
+                            <input type="text" class="form-input" id="student-number" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">性别 *</label>
+                            <select class="form-input" id="student-gender" required>
+                                <option value="">请选择</option>
+                                <option value="MALE">男</option>
+                                <option value="FEMALE">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">专业 *</label>
+                            <input type="text" class="form-input" id="student-major" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">班级 *</label>
+                            <input type="text" class="form-input" id="student-class" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">年级</label>
+                            <select class="form-input" id="student-grade">
+                                <option value="">请选择</option>
+                                <option value="1">1年级</option>
+                                <option value="2">2年级</option>
+                                <option value="3">3年级</option>
+                                <option value="4">4年级</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" class="form-input" id="student-email">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">手机号</label>
+                            <input type="tel" class="form-input" id="student-phone">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">地址</label>
+                        <input type="text" class="form-input" id="student-address">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" id="student-remarks" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveStudent()">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let students = [];
+        let editingStudent = null;
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查登录状态
+            const userType = sessionStorage.getItem('userType');
+            if (!userType) {
+                window.location.href = '/';
+                return;
+            }
+            
+            // 根据用户类型显示/隐藏操作按钮
+            if (userType === 'guest') {
+                document.getElementById('add-student-btn').style.display = 'none';
+            }
+            
+            // 加载学生数据
+            loadStudents();
+        });
+        
+        // 加载学生数据
+        function loadStudents() {
+            const sortField = document.getElementById('sort-field').value;
+            const sortOrder = document.getElementById('sort-order').value;
+            
+            fetch(`/api/students?sortBy=${sortField}&sortDirection=${sortOrder}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 处理返回的数据结构
+                    if (data.students) {
+                        students = data.students;
+                    } else if (Array.isArray(data)) {
+                        students = data;
+                    } else {
+                        students = [];
+                    }
+                    renderStudents(students);
+                })
+                .catch(error => {
+                    console.error('加载学生数据失败:', error);
+                    renderStudents([]);
+                });
+        }
+        
+        // 渲染学生列表
+        function renderStudents(studentList) {
+            const container = document.getElementById('students-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (studentList.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            container.innerHTML = studentList.map(student => `
+                <div class="student-card">
+                    <div class="student-header">
+                        <div class="student-avatar">
+                            ${getAvatarIcon(student.gender)}
+                        </div>
+                        <div class="student-basic">
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-number">学号：${student.studentNumber}</div>
+                        </div>
+                    </div>
+                    <div class="student-info">
+                        <div class="info-item">
+                            <span class="info-label">性别：</span>
+                            <span class="info-value">${getGenderText(student.gender)}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">专业：</span>
+                            <span class="info-value">${student.major || '-'}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">班级：</span>
+                            <span class="info-value">${student.className || '-'}</span>
+                        </div>
+                        ${student.email ? `
+                        <div class="info-item">
+                            <span class="info-label">邮箱：</span>
+                            <span class="info-value">${student.email}</span>
+                        </div>
+                        ` : ''}
+                        ${student.address ? `
+                        <div class="info-item">
+                            <span class="info-label">地址：</span>
+                            <span class="info-value">${student.address}</span>
+                        </div>
+                        ` : ''}
+                        ${student.remarks ? `
+                        <div class="info-item">
+                            <span class="info-label">备注：</span>
+                            <span class="info-value">${student.remarks}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ${sessionStorage.getItem('userType') === 'admin' ? `
+                    <div class="student-actions">
+                        <button class="action-btn edit-btn" onclick="editStudent(${student.id})">编辑</button>
+                        <button class="action-btn delete-btn" onclick="deleteStudent(${student.id})">删除</button>
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+        
+        // 获取头像图标
+        function getAvatarIcon(gender) {
+            if (gender === 'MALE') {
+                return '👨';
+            } else if (gender === 'FEMALE') {
+                return '👩';
+            }
+            return '👤';
+        }
+        
+        // 获取性别文本
+        function getGenderText(gender) {
+            if (gender === 'MALE') return '男';
+            if (gender === 'FEMALE') return '女';
+            return '-';
+        }
+        
+        // 搜索学生
+        function searchStudents() {
+            const keyword = document.getElementById('search-input').value.trim();
+            if (!keyword) {
+                loadStudents();
+                return;
+            }
+            
+            // 使用后端搜索接口
+            fetch(`/api/students/search?keyword=${encodeURIComponent(keyword)}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('搜索请求失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.students) {
+                        renderStudents(data.students);
+                    } else if (Array.isArray(data)) {
+                        renderStudents(data);
+                    } else {
+                        renderStudents([]);
+                    }
+                })
+                .catch(error => {
+                    console.error('搜索失败:', error);
+                    showErrorMessage('搜索失败，请重试');
+                });
+        }
+        
+        // 显示添加模态框
+        function showAddModal() {
+            editingStudent = null;
+            document.getElementById('modal-title').textContent = '添加学生';
+            document.getElementById('student-form').reset();
+            document.getElementById('student-modal').style.display = 'block';
+        }
+        
+        // 编辑学生
+        function editStudent(id) {
+            editingStudent = students.find(s => s.id === id);
+            if (!editingStudent) return;
+            
+            document.getElementById('modal-title').textContent = '编辑学生';
+            document.getElementById('student-name').value = editingStudent.name || '';
+            document.getElementById('student-number').value = editingStudent.studentNumber || '';
+            document.getElementById('student-gender').value = editingStudent.gender || '';
+            document.getElementById('student-major').value = editingStudent.major || '';
+            document.getElementById('student-class').value = editingStudent.className || '';
+            document.getElementById('student-grade').value = editingStudent.grade || '';
+            document.getElementById('student-email').value = editingStudent.email || '';
+            document.getElementById('student-phone').value = editingStudent.phone || '';
+            document.getElementById('student-address').value = editingStudent.address || '';
+            document.getElementById('student-remarks').value = editingStudent.remarks || '';
+            
+            document.getElementById('student-modal').style.display = 'block';
+        }
+        
+        // 保存学生
+        function saveStudent() {
+            const formData = {
+                name: document.getElementById('student-name').value,
+                studentNumber: document.getElementById('student-number').value,
+                gender: document.getElementById('student-gender').value || null,
+                major: document.getElementById('student-major').value,
+                className: document.getElementById('student-class').value,
+                grade: document.getElementById('student-grade').value ? parseInt(document.getElementById('student-grade').value) : null,
+                email: document.getElementById('student-email').value || null,
+                phone: document.getElementById('student-phone').value || null,
+                address: document.getElementById('student-address').value || null,
+                remarks: document.getElementById('student-remarks').value || null
+            };
+            
+            // 验证必填字段
+            if (!formData.name || !formData.studentNumber || !formData.gender || !formData.major || !formData.className) {
+                showErrorMessage('请填写所有必填字段！');
+                return;
+            }
+            
+            // 验证邮箱格式
+            if (formData.email && !isValidEmail(formData.email)) {
+                showErrorMessage('请输入正确的邮箱格式！');
+                return;
+            }
+            
+            const url = editingStudent ? `/api/students/${editingStudent.id}` : '/api/students';
+            const method = editingStudent ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`HTTP ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                closeModal();
+                loadStudents();
+                showSuccessMessage(editingStudent ? '学生信息更新成功！' : '学生添加成功！');
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                let errorMessage = '保存失败';
+                if (error.message.includes('400')) {
+                    errorMessage = '输入数据有误，请检查后重试';
+                } else if (error.message.includes('学号已存在')) {
+                    errorMessage = '该学号已存在，请使用其他学号';
+                } else if (error.message.includes('性别')) {
+                    errorMessage = '请选择性别';
+                }
+                showErrorMessage(errorMessage);
+            });
+        }
+        
+        // 删除学生
+        function deleteStudent(id) {
+            if (!confirm('确定要删除这个学生吗？')) {
+                return;
+            }
+            
+            fetch(`/api/students/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.ok) {
+                    loadStudents();
+                    showSuccessMessage('学生删除成功！');
+                } else {
+                    showErrorMessage('删除失败，请重试！');
+                }
+            })
+            .catch(error => {
+                console.error('删除失败:', error);
+                showErrorMessage('删除失败，请重试！');
+            });
+        }
+        
+        // 显示成功消息
+        function showSuccessMessage(message) {
+            showMessage(message, 'success');
+        }
+        
+        // 显示错误消息
+        function showErrorMessage(message) {
+            showMessage(message, 'error');
+        }
+        
+        // 显示消息提示
+        function showMessage(message, type) {
+            // 移除已存在的消息
+            const existingToast = document.querySelector('.message-toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `message-toast ${type}`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // 显示动画
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // 自动消失
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // 验证邮箱格式
+        function isValidEmail(email) {
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailPattern.test(email);
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('student-modal').style.display = 'none';
+            editingStudent = null;
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('student-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理系统 - 登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .logo {
+            color: #667eea;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+        
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .guest-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .guest-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .admin-btn {
+            background: linear-gradient(45deg, #007bff, #6610f2);
+            color: white;
+        }
+        
+        .admin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+        
+        .user-login {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-actions button {
+            flex: 1;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .features {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .features h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: left;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .feature-icon {
+            color: #007bff;
+            width: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">🎓</div>
+        <h1 class="title">学生管理系统</h1>
+        <p class="subtitle">学生信息管理平台</p>
+        
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+        
+        <!-- 登录选项 -->
+        <div id="login-options" class="login-options">
+            <button class="login-btn guest-btn" onclick="guestLogin()">
+                <span>👁️</span>
+                <span>游客登录</span>
+                <small style="font-size: 0.8rem; opacity: 0.8;">(仅查看)</small>
+            </button>
+            <button class="login-btn admin-btn" onclick="showAdminLogin()">
+                <span>🔐</span>
+                <span>管理员登录</span>
+                <small style="font-size: 0.8rem; opacity: 0.8;">(完整权限)</small>
+            </button>
+        </div>
+        
+        <!-- 管理员登录表单 -->
+        <div id="user-login" class="user-login">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名" required>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-actions">
+                <button class="login-btn back-btn" onclick="showLoginOptions()">返回</button>
+                <button class="login-btn admin-btn" onclick="adminLogin()">登录</button>
+            </div>
+        </div>
+        
+        <!-- 系统特性 -->
+        <div class="features">
+            <h4>系统功能</h4>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">👥</span>
+                    <span>学生信息管理</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🛒</span>
+                    <span>团购商品管理</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <span>数据统计分析</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔍</span>
+                    <span>搜索排序功能</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 显示管理员登录表单
+        function showAdminLogin() {
+            document.getElementById('login-options').style.display = 'none';
+            document.getElementById('user-login').style.display = 'block';
+            hideMessages();
+        }
+        
+        // 显示登录选项
+        function showLoginOptions() {
+            document.getElementById('login-options').style.display = 'flex';
+            document.getElementById('user-login').style.display = 'none';
+            hideMessages();
+            clearForm();
+        }
+        
+        // 游客登录
+        function guestLogin() {
+            showSuccess('正在以游客身份登录...');
+            setTimeout(() => {
+                // 保存用户类型到sessionStorage
+                sessionStorage.setItem('userType', 'guest');
+                sessionStorage.setItem('userName', '游客');
+                // 跳转到管理界面
+                window.location.href = '/dashboard.html';
+            }, 1000);
+        }
+        
+        // 管理员登录
+        function adminLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showError('请输入用户名和密码');
+                return;
+            }
+            
+            // 简单的演示用验证，实际项目中应该调用后端API
+            if (username === 'root' && password === '123456') {
+                showSuccess('登录成功，正在跳转...');
+                setTimeout(() => {
+                    // 保存用户类型到sessionStorage
+                    sessionStorage.setItem('userType', 'admin');
+                    sessionStorage.setItem('userName', username);
+                    // 跳转到管理界面
+                    window.location.href = '/dashboard.html';
+                }, 1000);
+            } else {
+                showError('用户名或密码错误！');
+            }
+        }
+        
+        // 显示错误消息
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+        
+        // 显示成功消息
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+        }
+        
+        // 隐藏所有消息
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+        
+        // 清空表单
+        function clearForm() {
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // 回车键登录
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const userLoginDiv = document.getElementById('user-login');
+                if (userLoginDiv.style.display === 'block') {
+                    adminLogin();
+                }
+            }
+        });
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 如果已经登录，直接跳转到管理界面
+            if (sessionStorage.getItem('userType')) {
+                window.location.href = '/dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

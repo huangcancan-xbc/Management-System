@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理系统 - 团购管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f6fa;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .add-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-btn:hover {
+            background: #0056b3;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sort-controls select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .product-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .product-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .product-basic {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .product-category {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .product-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .price-info {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .original-price {
+            color: #666;
+            text-decoration: line-through;
+        }
+        
+        .group-price {
+            color: #28a745;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background: #218838;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        /* 消息提示样式 */
+        .message-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            min-width: 250px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .message-toast.show {
+            transform: translateX(0);
+        }
+        
+        .message-toast.success {
+            background: #28a745;
+        }
+        
+        .message-toast.error {
+            background: #dc3545;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="/dashboard.html" class="back-btn">
+                    <span>←</span>
+                    <span>返回首页</span>
+                </a>
+                <h1 class="page-title">🛒 团购管理</h1>
+            </div>
+            <div class="header-right">
+                <button class="add-btn" onclick="showAddModal()" id="add-product-btn">
+                    <span>+</span>
+                    <span>添加商品</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="搜索商品名称..." onkeyup="searchProducts()">
+                <span class="search-icon">🔍</span>
+            </div>
+            <div class="sort-controls">
+                <label>排序：</label>
+                <select id="sort-field" onchange="loadProducts()">
+                    <option value="name">按名称</option>
+                    <option value="price">按价格</option>
+                    <option value="groupPrice">按团购价</option>
+                    <option value="minQuantity">按数量</option>
+                    <option value="createdAt">按创建时间</option>
+                </select>
+                <select id="sort-order" onchange="loadProducts()">
+                    <option value="asc">升序</option>
+                    <option value="desc">降序</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="products-grid" id="products-container">
+            <!-- 商品卡片将在这里动态生成 -->
+        </div>
+        
+        <div class="empty-state" id="empty-state" style="display: none;">
+            <div class="empty-state-icon">🛒</div>
+            <h3>暂无团购商品</h3>
+            <p>点击"添加商品"按钮开始添加团购商品</p>
+        </div>
+    </div>
+    
+    <!-- 添加/编辑商品模态框 -->
+    <div class="modal" id="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">添加商品</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-group">
+                        <label class="form-label">商品名称 *</label>
+                        <input type="text" class="form-input" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">商品说明</label>
+                        <textarea class="form-input" id="product-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">原价 *</label>
+                            <input type="number" class="form-input" id="product-price" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">团购价 *</label>
+                            <input type="number" class="form-input" id="product-group-price" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">最低团购数量 *</label>
+                            <input type="number" class="form-input" id="product-min-quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">库存数量 *</label>
+                            <input type="number" class="form-input" id="product-stock" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">商品分类 *</label>
+                            <select class="form-input" id="product-category" required>
+                                <option value="">请选择</option>
+                                <option value="ELECTRONICS">电子产品</option>
+                                <option value="BOOKS">图书文具</option>
+                                <option value="CLOTHING">服装配饰</option>
+                                <option value="FOOD">食品饮料</option>
+                                <option value="SPORTS">运动用品</option>
+                                <option value="DAILY">日用百货</option>
+                                <option value="OTHER">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">状态</label>
+                            <select class="form-input" id="product-status">
+                                <option value="ACTIVE">进行中</option>
+                                <option value="PAUSED">已暂停</option>
+                                <option value="COMPLETED">已完成</option>
+                                <option value="CANCELLED">已取消</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let products = [];
+        let editingProduct = null;
+        
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查登录状态
+            const userType = sessionStorage.getItem('userType');
+            if (!userType) {
+                window.location.href = '/';
+                return;
+            }
+            
+            // 根据用户类型显示/隐藏操作按钮
+            if (userType === 'guest') {
+                document.getElementById('add-product-btn').style.display = 'none';
+            }
+            
+            // 加载商品数据
+            loadProducts();
+        });
+        
+        // 加载商品数据
+        function loadProducts() {
+            const sortField = document.getElementById('sort-field').value;
+            const sortOrder = document.getElementById('sort-order').value;
+            
+            fetch(`/api/groupbuy/items?sortBy=${sortField}&sortDirection=${sortOrder}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 处理返回的数据结构
+                    if (data.data) {
+                        products = data.data;
+                    } else if (Array.isArray(data)) {
+                        products = data;
+                    } else {
+                        products = [];
+                    }
+                    renderProducts(products);
+                })
+                .catch(error => {
+                    console.error('加载商品数据失败:', error);
+                    renderProducts([]);
+                });
+        }
+        
+        // 渲染商品列表
+        function renderProducts(productList) {
+            const container = document.getElementById('products-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (productList.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            container.innerHTML = productList.map(product => `
+                <div class="product-card">
+                    <div class="product-header">
+                        <div class="product-icon">🛒</div>
+                        <div class="product-basic">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-category">${getCategoryText(product.category)}</div>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        ${product.description ? `
+                        <div class="info-item">
+                            <span class="info-label">说明：</span>
+                            <span class="info-value">${product.description}</span>
+                        </div>
+                        ` : ''}
+                        <div class="info-item">
+                            <span class="info-label">最低数量：</span>
+                            <span class="info-value">${product.minQuantity}人</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">当前数量：</span>
+                            <span class="info-value">${product.currentQuantity || 0}人</span>
+                        </div>
+                        ${product.stockQuantity ? `
+                        <div class="info-item">
+                            <span class="info-label">库存：</span>
+                            <span class="info-value">${product.stockQuantity}件</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="price-info">
+                        <div class="price-item">
+                            <span>原价：</span>
+                            <span class="original-price">¥${product.price}</span>
+                        </div>
+                        <div class="price-item">
+                            <span>团购价：</span>
+                            <span class="group-price">¥${product.groupPrice}</span>
+                        </div>
+                    </div>
+                    ${sessionStorage.getItem('userType') === 'admin' ? `
+                    <div class="product-actions">
+                        <button class="action-btn edit-btn" onclick="editProduct(${product.id})">编辑</button>
+                        <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})">删除</button>
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+        
+        // 获取分类文本
+        function getCategoryText(category) {
+            const categoryMap = {
+                'ELECTRONICS': '电子产品',
+                'BOOKS': '图书文具',
+                'CLOTHING': '服装配饰',
+                'FOOD': '食品饮料',
+                'SPORTS': '运动用品',
+                'DAILY': '日用百货',
+                'OTHER': '其他'
+            };
+            return categoryMap[category] || category;
+        }
+        
+        // 搜索商品
+        function searchProducts() {
+            const keyword = document.getElementById('search-input').value.trim();
+            if (!keyword) {
+                loadProducts();
+                return;
+            }
+            
+            // 使用后端搜索接口
+            fetch(`/api/groupbuy/items/search?keyword=${encodeURIComponent(keyword)}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('搜索请求失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.data) {
+                        renderProducts(data.data);
+                    } else if (Array.isArray(data)) {
+                        renderProducts(data);
+                    } else {
+                        renderProducts([]);
+                    }
+                })
+                .catch(error => {
+                    console.error('搜索失败:', error);
+                    showErrorMessage('搜索失败，请重试');
+                });
+        }
+        
+        // 显示添加模态框
+        function showAddModal() {
+            editingProduct = null;
+            document.getElementById('modal-title').textContent = '添加商品';
+            document.getElementById('product-form').reset();
+            document.getElementById('product-modal').style.display = 'block';
+        }
+        
+        // 编辑商品
+        function editProduct(id) {
+            editingProduct = products.find(p => p.id === id);
+            if (!editingProduct) return;
+            
+            document.getElementById('modal-title').textContent = '编辑商品';
+            document.getElementById('product-name').value = editingProduct.name || '';
+            document.getElementById('product-description').value = editingProduct.description || '';
+            document.getElementById('product-price').value = editingProduct.price || '';
+            document.getElementById('product-group-price').value = editingProduct.groupPrice || '';
+            document.getElementById('product-min-quantity').value = editingProduct.minQuantity || '';
+            document.getElementById('product-stock').value = editingProduct.stockQuantity || '';
+            document.getElementById('product-category').value = editingProduct.category || 'OTHER';
+            document.getElementById('product-status').value = editingProduct.status || 'ACTIVE';
+            
+            document.getElementById('product-modal').style.display = 'block';
+        }
+        
+        // 保存商品
+        function saveProduct() {
+            const formData = {
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value || null,
+                price: parseFloat(document.getElementById('product-price').value),
+                groupPrice: parseFloat(document.getElementById('product-group-price').value),
+                minQuantity: parseInt(document.getElementById('product-min-quantity').value),
+                stockQuantity: document.getElementById('product-stock').value ? parseInt(document.getElementById('product-stock').value) : 0,
+                category: document.getElementById('product-category').value,
+                status: document.getElementById('product-status').value
+            };
+            
+            // 验证必填字段
+            if (!formData.name || !formData.price || !formData.groupPrice || !formData.minQuantity || !formData.category || formData.stockQuantity === null || formData.stockQuantity === undefined) {
+                showErrorMessage('请填写所有必填字段！');
+                return;
+            }
+            
+            // 验证价格合理性
+            if (formData.groupPrice >= formData.price) {
+                showErrorMessage('团购价应该低于原价！');
+                return;
+            }
+            
+            const url = editingProduct ? `/api/groupbuy/items/${editingProduct.id}` : '/api/groupbuy/items';
+            const method = editingProduct ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`HTTP ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                closeModal();
+                loadProducts();
+                showSuccessMessage(editingProduct ? '商品信息更新成功！' : '商品添加成功！');
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                let errorMessage = '保存失败';
+                if (error.message.includes('400')) {
+                    errorMessage = '输入数据有误，请检查后重试';
+                } else if (error.message.includes('分类')) {
+                    errorMessage = '请选择商品分类';
+                }
+                showErrorMessage(errorMessage);
+            });
+        }
+        
+        // 删除商品
+        function deleteProduct(id) {
+            if (!confirm('确定要删除这个商品吗？')) {
+                return;
+            }
+            
+            fetch(`/api/groupbuy/items/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.ok) {
+                    loadProducts();
+                    showSuccessMessage('商品删除成功！');
+                } else {
+                    showErrorMessage('删除失败，请重试！');
+                }
+            })
+            .catch(error => {
+                console.error('删除失败:', error);
+                showErrorMessage('删除失败，请重试！');
+            });
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('product-modal').style.display = 'none';
+            editingProduct = null;
+        }
+        
+        // 显示成功消息
+        function showSuccessMessage(message) {
+            showMessage(message, 'success');
+        }
+        
+        // 显示错误消息
+        function showErrorMessage(message) {
+            showMessage(message, 'error');
+        }
+        
+        // 显示消息提示
+        function showMessage(message, type) {
+            // 移除已存在的消息
+            const existingToast = document.querySelector('.message-toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `message-toast ${type}`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // 显示动画
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // 自动消失
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('product-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
